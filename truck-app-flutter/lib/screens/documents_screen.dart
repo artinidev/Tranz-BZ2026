@@ -9,7 +9,7 @@ class DocumentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -48,7 +48,7 @@ class DocumentsScreen extends StatelessWidget {
                       "Expires: 12/2025",
                       "Verified",
                       Icons.badge,
-                      AppTheme.neonGreen,
+                      AppTheme.primaryBlue,
                     ),
                     const SizedBox(height: 16),
                     _buildDocumentCard(
@@ -64,7 +64,7 @@ class DocumentsScreen extends StatelessWidget {
                       "Expires: 08/2024",
                       "Verified",
                       Icons.description,
-                      AppTheme.neonGreen,
+                      AppTheme.primaryBlue,
                     ),
                     const SizedBox(height: 16),
                     _buildDocumentCard(

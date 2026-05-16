@@ -1,0 +1,29 @@
+{
+    "project_info": {
+        "project_number": "75694960474",
+        "project_id": "trans-bz-app-2025",
+        "storage_bucket": "trans-bz-app-2025.firebasestorage.app"
+    },
+    "client": [
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:75694960474:android:b9ed10a2e197a782f1cd63",
+                "android_client_info": {
+                    "package_name": "com.example.truck_app"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyCXXrjMcNJsAdoJbAI7Zp95RFF7bhHKGo8"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
+        }
+    ],
+    "configuration_version": "1"
+}

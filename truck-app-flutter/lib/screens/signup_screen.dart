@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_background.dart';
-import '../widgets/glass_card.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/animated_button.dart';
 import '../widgets/location_access_dialog.dart';
+import '../widgets/glass_card.dart';
 import 'user_selection_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -34,13 +34,17 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 // Back Button
                 IconButton(
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -97,18 +101,21 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                 ),
 
-                const Spacer(),
+                      const Spacer(),
 
-                // Continue Button
-                SizedBox(
-                  width: double.infinity,
-                  child: NeonButton(
-                    text: "Continue",
-                    onPressed: _showLocationDialog,
+                      // Continue Button
+                      SizedBox(
+                        width: double.infinity,
+                        child: AnimatedGradientButton(
+                          text: "Continue",
+                          onPressed: _showLocationDialog,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

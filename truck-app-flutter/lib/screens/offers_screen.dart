@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_background.dart';
 import '../widgets/glass_card.dart';
+import '../services/database_service.dart';
+import '../services/auth_service.dart';
 import 'offer_detail_screen.dart';
 
 class OffersScreen extends StatefulWidget {
@@ -13,6 +16,8 @@ class OffersScreen extends StatefulWidget {
 
 class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final DatabaseService _dbService = DatabaseService();
+  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -29,7 +34,7 @@ class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -86,7 +91,7 @@ class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderSt
                   labelStyle: AppTheme.buttonText.copyWith(fontSize: 14),
                   tabs: const [
                     Tab(text: 'Available'),
-                    Tab(text: 'Active'),
+                    Tab(text: 'My Deliveries'),
                     Tab(text: 'Completed'),
                   ],
                 ),
@@ -99,9 +104,9 @@ class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderSt
                 child: TabBarView(
                   controller: _tabController,
                   children: [
-                    _buildOffersList('available'),
-                    _buildOffersList('active'),
-                    _buildOffersList('completed'),
+                    _buildAvailableOffers(),
+                    _buildMyDeliveries(),
+                    _buildCompletedOffers(),
                   ],
                 ),
               ),
@@ -112,118 +117,338 @@ class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _buildOffersList(String type) {
-    final offers = _getOffersForType(type);
-    
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemCount: offers.length,
-      itemBuilder: (context, index) {
-        final offer = offers[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => OfferDetailScreen(offer: offer),
+  // Available offers from Firestore
+  Widget _buildAvailableOffers() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _dbService.getAvailableOffers(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Error loading offers',
+              style: AppTheme.bodyLarge.copyWith(color: AppTheme.errorColor),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryBlue),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.inventory_2_outlined,
+                  size: 64,
+                  color: AppTheme.textGrey.withOpacity(0.5),
                 ),
-              );
-            },
-            child: GlassCard(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 16),
+                Text(
+                  'No available offers',
+                  style: AppTheme.titleMedium.copyWith(color: AppTheme.textGrey),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Check back later for new deliveries',
+                  style: AppTheme.bodyLarge.copyWith(color: AppTheme.textMuted),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: snapshot.data!.docs.length,
+          itemBuilder: (context, index) {
+            final doc = snapshot.data!.docs[index];
+            final offer = doc.data() as Map<String, dynamic>;
+            offer['id'] = doc.id;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => OfferDetailScreen(offer: offer),
+                    ),
+                  );
+                },
+                child: _buildOfferCard(offer, 'pending'),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // My active deliveries
+  Widget _buildMyDeliveries() {
+    final user = _authService.currentUser;
+    if (user == null) {
+      return const Center(child: Text('Please log in'));
+    }
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: _dbService.getDriverActiveDeliveries(user.uid),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Error loading deliveries',
+              style: AppTheme.bodyLarge.copyWith(color: AppTheme.errorColor),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryBlue),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.local_shipping_outlined,
+                  size: 64,
+                  color: AppTheme.textGrey.withOpacity(0.5),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'No active deliveries',
+                  style: AppTheme.titleMedium.copyWith(color: AppTheme.textGrey),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Accept an offer to start delivering',
+                  style: AppTheme.bodyLarge.copyWith(color: AppTheme.textMuted),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: snapshot.data!.docs.length,
+          itemBuilder: (context, index) {
+            final doc = snapshot.data!.docs[index];
+            final delivery = doc.data() as Map<String, dynamic>;
+            delivery['id'] = doc.id;
+
+            // Fetch the offer details
+            return FutureBuilder<DocumentSnapshot>(
+              future: FirebaseFirestore.instance
+                  .collection('offers')
+                  .doc(delivery['offerId'])
+                  .get(),
+              builder: (context, offerSnapshot) {
+                if (!offerSnapshot.hasData) {
+                  return const SizedBox();
+                }
+
+                final offer = offerSnapshot.data!.data() as Map<String, dynamic>;
+                offer['id'] = delivery['offerId'];
+                offer['deliveryStatus'] = delivery['status'];
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _buildOfferCard(offer, delivery['status']),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // Completed deliveries
+  Widget _buildCompletedOffers() {
+    final user = _authService.currentUser;
+    if (user == null) {
+      return const Center(child: Text('Please log in'));
+    }
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: _dbService.getDriverDeliveryHistory(user.uid),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Error loading history',
+              style: AppTheme.bodyLarge.copyWith(color: AppTheme.errorColor),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryBlue),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  size: 64,
+                  color: AppTheme.textGrey.withOpacity(0.5),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'No completed deliveries',
+                  style: AppTheme.titleMedium.copyWith(color: AppTheme.textGrey),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: snapshot.data!.docs.length,
+          itemBuilder: (context, index) {
+            final doc = snapshot.data!.docs[index];
+            final delivery = doc.data() as Map<String, dynamic>;
+
+            return FutureBuilder<DocumentSnapshot>(
+              future: FirebaseFirestore.instance
+                  .collection('offers')
+                  .doc(delivery['offerId'])
+                  .get(),
+              builder: (context, offerSnapshot) {
+                if (!offerSnapshot.hasData) {
+                  return const SizedBox();
+                }
+
+                final offer = offerSnapshot.data!.data() as Map<String, dynamic>;
+                offer['id'] = delivery['offerId'];
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _buildOfferCard(offer, 'delivered'),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildOfferCard(Map<String, dynamic> offer, String status) {
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryBlue.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              _getIconForType(type),
-                              color: AppTheme.primaryBlue,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                offer['title']!,
-                                style: AppTheme.buttonText,
-                              ),
-                              Text(
-                                offer['company']!,
-                                style: AppTheme.bodyLarge.copyWith(
-                                  fontSize: 13,
-                                  color: AppTheme.textGrey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(type).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: _getStatusColor(type)),
-                        ),
-                        child: Text(
-                          offer['status']!,
-                          style: AppTheme.bodyLarge.copyWith(
-                            fontSize: 12,
-                            color: _getStatusColor(type),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryBlue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      _getIconForStatus(status),
+                      color: AppTheme.primaryBlue,
+                      size: 24,
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildInfoItem(Icons.location_on, offer['from']!),
-                      ),
-                      const Icon(Icons.arrow_forward, size: 16, color: AppTheme.textGrey),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildInfoItem(Icons.location_on, offer['to']!),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildInfoItem(Icons.straighten, offer['distance']!),
-                      _buildInfoItem(Icons.access_time, offer['time']!),
                       Text(
-                        offer['price']!,
-                        style: AppTheme.titleMedium.copyWith(
-                          color: AppTheme.neonGreen,
-                          fontSize: 18,
+                        offer['truckType'] ?? 'Cargo',
+                        style: AppTheme.buttonText,
+                      ),
+                      Text(
+                        _formatTimestamp(offer['createdAt']),
+                        style: AppTheme.bodyLarge.copyWith(
+                          fontSize: 13,
+                          color: AppTheme.textGrey,
                         ),
                       ),
                     ],
                   ),
                 ],
               ),
-            ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _getStatusColor(status).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: _getStatusColor(status)),
+                ),
+                child: Text(
+                  _getStatusText(status),
+                  style: AppTheme.bodyLarge.copyWith(
+                    fontSize: 12,
+                    color: _getStatusColor(status),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInfoItem(Icons.location_on, offer['pickupLocation'] ?? 'N/A'),
+              ),
+              const Icon(Icons.arrow_forward, size: 16, color: AppTheme.textGrey),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildInfoItem(Icons.location_on, offer['dropoffLocation'] ?? 'N/A'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (offer['description'] != null)
+                Expanded(
+                  child: Text(
+                    offer['description'],
+                    style: AppTheme.bodySmall.copyWith(color: AppTheme.textGrey),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              Text(
+                '${offer['price']?.toStringAsFixed(0) ?? '0'} DA',
+                style: AppTheme.titleMedium.copyWith(
+                  color: AppTheme.primaryBlue,
+                  fontSize: 18,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -243,98 +468,68 @@ class _OffersScreenState extends State<OffersScreen> with SingleTickerProviderSt
     );
   }
 
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'active':
+  IconData _getIconForStatus(String status) {
+    switch (status) {
+      case 'in_transit':
+      case 'navigating_to_pickup':
+      case 'loading':
         return Icons.local_shipping;
-      case 'completed':
+      case 'delivered':
         return Icons.check_circle;
       default:
         return Icons.inventory_2;
     }
   }
 
-  Color _getStatusColor(String type) {
-    switch (type) {
-      case 'active':
-        return AppTheme.neonGreen;
-      case 'completed':
-        return Colors.grey;
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'in_transit':
+      case 'navigating_to_pickup':
+      case 'loading':
+        return AppTheme.primaryBlue;
+      case 'delivered':
+        return Colors.green;
       default:
         return AppTheme.primaryBlue;
     }
   }
 
-  List<Map<String, String>> _getOffersForType(String type) {
-    if (type == 'available') {
-      return [
-        {
-          'title': 'Cargo #2841',
-          'company': 'LogiTrans SA',
-          'from': 'Algiers',
-          'to': 'Oran',
-          'distance': '432 km',
-          'time': '6-8 hrs',
-          'price': '45,000 DA',
-          'status': 'New',
-        },
-        {
-          'title': 'Cargo #2842',
-          'company': 'Express Freight',
-          'from': 'Constantine',
-          'to': 'Annaba',
-          'distance': '155 km',
-          'time': '3-4 hrs',
-          'price': '22,000 DA',
-          'status': 'Urgent',
-        },
-        {
-          'title': 'Cargo #2843',
-          'company': 'Trans Algeria',
-          'from': 'Setif',
-          'to': 'Bejaia',
-          'distance': '112 km',
-          'time': '2-3 hrs',
-          'price': '18,000 DA',
-          'status': 'New',
-        },
-      ];
-    } else if (type == 'active') {
-      return [
-        {
-          'title': 'Cargo #2838',
-          'company': 'Fast Delivery',
-          'from': 'Algiers',
-          'to': 'Blida',
-          'distance': '52 km',
-          'time': '1-2 hrs',
-          'price': '12,000 DA',
-          'status': 'In Transit',
-        },
-      ];
-    } else {
-      return [
-        {
-          'title': 'Cargo #2835',
-          'company': 'LogiTrans SA',
-          'from': 'Oran',
-          'to': 'Tlemcen',
-          'distance': '145 km',
-          'time': '2-3 hrs',
-          'price': '19,000 DA',
-          'status': 'Delivered',
-        },
-        {
-          'title': 'Cargo #2832',
-          'company': 'Express Freight',
-          'from': 'Algiers',
-          'to': 'Tipaza',
-          'distance': '68 km',
-          'time': '1-2 hrs',
-          'price': '14,000 DA',
-          'status': 'Delivered',
-        },
-      ];
+  String _getStatusText(String status) {
+    switch (status) {
+      case 'pending':
+        return 'Available';
+      case 'accepted':
+        return 'Accepted';
+      case 'in_transit':
+        return 'In Transit';
+      case 'navigating_to_pickup':
+        return 'Going to Pickup';
+      case 'loading':
+        return 'Loading';
+      case 'delivered':
+        return 'Delivered';
+      default:
+        return status;
     }
+  }
+
+  String _formatTimestamp(dynamic timestamp) {
+    if (timestamp == null) return 'Just now';
+    if (timestamp is Timestamp) {
+      final date = timestamp.toDate();
+      final now = DateTime.now();
+      final difference = now.difference(date);
+
+      if (difference.inDays > 0) {
+        return '${difference.inDays}d ago';
+      } else if (difference.inHours > 0) {
+        return '${difference.inHours}h ago';
+      } else if (difference.inMinutes > 0) {
+        return '${difference.inMinutes}m ago';
+      } else {
+        return 'Just now';
+      }
+    }
+    return 'Just now';
   }
 }

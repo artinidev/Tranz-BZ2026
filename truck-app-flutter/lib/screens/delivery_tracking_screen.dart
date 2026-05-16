@@ -6,8 +6,8 @@ import '../widgets/gradient_background.dart';
 import '../widgets/glass_card.dart';
 
 class DeliveryTrackingScreen extends StatefulWidget {
-  final Map<String, String> offer;
-
+  final Map<String, dynamic> offer;
+  
   const DeliveryTrackingScreen({super.key, required this.offer});
 
   @override
@@ -25,45 +25,85 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
           child: Stack(
             children: [
-              // Map
+              // Premium Interactive Map
               FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
                   initialCenter: _currentTruck,
-                  initialZoom: 8.0,
+                  initialZoom: 8.5,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.all,
+                  ),
                 ),
                 children: [
+                   // High Quality Roadmap Tiles
                   TileLayer(
-                    urlTemplate: 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/{z}/{x}/{y}.png',
-                    subdomains: const ['a', 'b', 'c'],
+                    urlTemplate: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+                    userAgentPackageName: 'com.example.truck_app',
+                    tileBuilder: (context, widget, tile) {
+                      return ColorFiltered(
+                        colorFilter: ColorFilter.matrix([
+                          0.9, 0, 0, 0, 5,
+                          0, 0.9, 0, 0, 10,
+                          0, 0, 1.1, 0, 20,
+                          0, 0, 0, 1, 0,
+                        ]),
+                        child: widget,
+                      );
+                    },
                   ),
+                  
+                  // Route with Glow
                   PolylineLayer(
                     polylines: [
                       Polyline(
                         points: [_pickup, _currentTruck, _dropoff],
+                        color: AppTheme.primaryBlue.withOpacity(0.3),
+                        strokeWidth: 8.0,
+                      ),
+                      Polyline(
+                        points: [_pickup, _currentTruck, _dropoff],
                         color: AppTheme.primaryBlue,
                         strokeWidth: 4.0,
+                        gradientColors: [
+                          AppTheme.primaryBlue,
+                          const Color(0xFF6366F1),
+                        ],
                       ),
                     ],
                   ),
+                  
                   MarkerLayer(
                     markers: [
+                      // Pickup
                       Marker(
                         point: _pickup,
-                        width: 40,
-                        height: 40,
-                        child: const Icon(Icons.circle, color: AppTheme.neonGreen, size: 20),
+                        width: 24,
+                        height: 24,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppTheme.primaryBlue, width: 4),
+                          ),
+                        ),
                       ),
+                      // Dropoff
                       Marker(
                         point: _dropoff,
                         width: 40,
                         height: 40,
-                        child: const Icon(Icons.location_on, color: Colors.redAccent, size: 40),
+                        child: const Icon(
+                          Icons.location_on_rounded, 
+                          color: Colors.redAccent, 
+                          size: 40,
+                        ),
                       ),
+                      // Truck
                       Marker(
                         point: _currentTruck,
                         width: 60,
@@ -71,11 +111,18 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryBlue.withOpacity(0.2),
+                            color: AppTheme.primaryBlue,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppTheme.primaryBlue, width: 2),
+                            border: Border.all(color: Colors.white, width: 3),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.primaryBlue.withOpacity(0.4),
+                                blurRadius: 15,
+                                spreadRadius: 5,
+                              ),
+                            ],
                           ),
-                          child: const Icon(Icons.local_shipping, color: Colors.white, size: 30),
+                          child: const Icon(Icons.local_shipping_rounded, color: Colors.white, size: 28),
                         ),
                       ),
                     ],
@@ -116,7 +163,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppTheme.neonGreen,
+                              color: AppTheme.primaryBlue,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -169,7 +216,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 "2h 15m",
-                                style: AppTheme.titleMedium.copyWith(color: AppTheme.neonGreen),
+                                style: AppTheme.titleMedium.copyWith(color: AppTheme.primaryBlue),
                               ),
                             ],
                           ),

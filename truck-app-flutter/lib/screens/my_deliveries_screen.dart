@@ -4,15 +4,17 @@ import '../widgets/gradient_background.dart';
 import '../widgets/glass_card.dart';
 import 'delivery_tracking_screen.dart';
 
-class MyDeliveriesScreen extends StatelessWidget {
-  final List<Map<String, String>> acceptedOffers;
+import 'package:provider/provider.dart';
+import '../providers/delivery_provider.dart';
 
-  const MyDeliveriesScreen({super.key, required this.acceptedOffers});
+class MyDeliveriesScreen extends StatelessWidget {
+  const MyDeliveriesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final acceptedOffers = Provider.of<DeliveryProvider>(context).acceptedOffers;
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -70,21 +72,21 @@ class MyDeliveriesScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          offer['title'] ?? 'Cargo',
+                                          offer['title']?.toString() ?? 'Cargo',
                                           style: AppTheme.buttonText,
                                         ),
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                           decoration: BoxDecoration(
-                                            color: AppTheme.neonGreen.withOpacity(0.1),
+                                            color: AppTheme.primaryBlue.withOpacity(0.1),
                                             borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: AppTheme.neonGreen),
+                                            border: Border.all(color: AppTheme.primaryBlue),
                                           ),
                                           child: Text(
                                             "In Progress",
                                             style: AppTheme.bodyLarge.copyWith(
                                               fontSize: 12,
-                                              color: AppTheme.neonGreen,
+                                              color: AppTheme.primaryBlue,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -104,7 +106,7 @@ class MyDeliveriesScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      offer['price'] ?? '',
+                                      offer['price']?.toString() ?? '',
                                       style: AppTheme.titleMedium.copyWith(fontSize: 16, color: AppTheme.primaryBlue),
                                     ),
                                   ],

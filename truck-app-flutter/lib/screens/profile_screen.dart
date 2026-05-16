@@ -15,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GradientBackground(
+      body: EnhancedGradientBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -45,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
                                 gradient: LinearGradient(
                                   colors: [
                                     AppTheme.primaryBlue,
-                                    AppTheme.neonGreen,
+                                    AppTheme.primaryBlue,
                                   ],
                                 ),
                               ),
@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.neonGreen,
+                                  color: AppTheme.primaryBlue,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: const Color(0xFF0A0A15),
@@ -147,9 +147,7 @@ class ProfileScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => MyDeliveriesScreen(
-                            acceptedOffers: DataManager().acceptedOffers,
-                          ),
+                          builder: (context) => const MyDeliveriesScreen(),
                         ),
                       );
                     },
