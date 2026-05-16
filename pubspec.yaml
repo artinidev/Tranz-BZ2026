@@ -1,0 +1,58 @@
+name: truck_app
+description: A new Flutter project for Truck App.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  google_fonts: ^6.1.0
+  flutter_map: ^6.0.0
+  latlong2: ^0.9.0
+  geolocator: ^10.1.0
+  permission_handler: ^11.0.1
+  intl: ^0.18.1
+  url_launcher: ^6.2.2
+  firebase_core: ^4.2.1
+  firebase_auth: ^6.1.2
+  cloud_firestore: ^6.1.0
+  vibration: ^3.0.0
+  audioplayers: ^5.2.1
+  image_picker: ^1.0.7
+  file_picker: ^8.1.6
+  firebase_storage: ^13.0.4
+  provider: ^6.1.5+1
+  firebase_messaging: ^16.1.0
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/app_icon.png" # iOS uses the full square image
+  adaptive_icon_background: "#0033CC" # Dark Blue background to match logo
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png" # Transparent logo
+  min_sdk_android: 21
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/trucks/camio/
+    - assets/images/trucks/fourgon/
+    - assets/images/trucks/porte_char/
+    - assets/images/trucks/benne/
+    - assets/images/trucks/depannage/
+    - assets/images/trucks/citerne/
+    - assets/images/trucks/engins/
+    - assets/sounds/

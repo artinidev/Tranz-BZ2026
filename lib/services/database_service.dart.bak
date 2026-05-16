@@ -1,0 +1,145 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class DatabaseService {
+  // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // ==================== OFFERS ====================
+  
+  // Create a new shipping offer (by client)
+  Future<String> createOffer({
+    required String clientId,
+    required String pickupLocation,
+    required String dropoffLocation,
+    required String truckType,
+    required double price,
+    required Map<String, dynamic> pickupCoordinates,
+    required Map<String, dynamic> dropoffCoordinates,
+    String? description,
+    DateTime? scheduledTime,
+  }) async {
+    return "dummy_offer_id";
+  }
+
+  // Get available offers for drivers
+  Stream<QuerySnapshot> getAvailableOffers() {
+    return const Stream.empty();
+  }
+
+  // Get offers by client
+  Stream<QuerySnapshot> getClientOffers(String clientId) {
+    return const Stream.empty();
+  }
+
+  // Accept an offer (by driver)
+  Future<void> acceptOffer({
+    required String offerId,
+    required String driverId,
+  }) async {
+    // Mock implementation
+  }
+
+  // Update offer status
+  Future<void> updateOfferStatus({
+    required String offerId,
+    required String status,
+  }) async {
+    // Mock implementation
+  }
+
+  // ==================== DELIVERIES ====================
+
+  // Create delivery from accepted offer
+  Future<String> createDelivery({
+    required String offerId,
+    required String driverId,
+    required String clientId,
+  }) async {
+    return "dummy_delivery_id";
+  }
+
+  // Update delivery status
+  Future<void> updateDeliveryStatus({
+    required String deliveryId,
+    required String status,
+    Map<String, dynamic>? additionalData,
+  }) async {
+    // Mock implementation
+  }
+
+  // Get active deliveries for driver
+  Stream<QuerySnapshot> getDriverActiveDeliveries(String driverId) {
+    return const Stream.empty();
+  }
+
+  // Get delivery history for driver
+  Stream<QuerySnapshot> getDriverDeliveryHistory(String driverId) {
+    return const Stream.empty();
+  }
+
+  // ==================== DRIVER LOCATION ====================
+
+  // Update driver location in real-time
+  Future<void> updateDriverLocation({
+    required String driverId,
+    required double latitude,
+    required double longitude,
+  }) async {
+    // Mock implementation
+  }
+
+  // Get driver location
+  Stream<DocumentSnapshot> getDriverLocation(String driverId) {
+    return const Stream.empty();
+  }
+
+  // ==================== DRIVER VERIFICATION ====================
+
+  // Submit verification documents
+  Future<void> submitVerificationDocuments({
+    required String driverId,
+    required Map<String, String> documentUrls,
+  }) async {
+    // Mock implementation
+  }
+
+  // ==================== RATINGS & REVIEWS ====================
+
+  // Add rating for driver
+  Future<void> addDriverRating({
+    required String deliveryId,
+    required String driverId,
+    required String clientId,
+    required double rating,
+    String? review,
+  }) async {
+    // Mock implementation
+  }
+
+  // Update driver's average rating
+  Future<void> _updateDriverAverageRating(String driverId) async {
+    // Mock implementation
+  }
+
+  // ==================== NOTIFICATIONS ====================
+
+  // Create notification
+  Future<void> createNotification({
+    required String userId,
+    required String title,
+    required String message,
+    String? type,
+    Map<String, dynamic>? data,
+  }) async {
+    // Mock implementation
+  }
+
+  // Get user notifications
+  Stream<QuerySnapshot> getUserNotifications(String userId) {
+    return const Stream.empty();
+  }
+
+  // Mark notification as read
+  Future<void> markNotificationAsRead(String notificationId) async {
+    // Mock implementation
+  }
+}

@@ -1,0 +1,41 @@
+{
+    "user": {
+        "id": "String (UUID)",
+        "phone": "String (E.164)",
+        "type": "Enum (client, driver)",
+        "name": "String",
+        "avatar": "String (URL)",
+        "rating": "Float (0-5)",
+        "createdAt": "Timestamp"
+    },
+    "offer": {
+        "id": "String (UUID)",
+        "clientId": "String (UUID)",
+        "driverId": "String (UUID) | null",
+        "status": "Enum (pending, accepted, picking_up, in_transit, delivered, cancelled)",
+        "truckType": "String",
+        "price": "Double",
+        "originalPrice": "Double",
+        "from": {
+            "address": "String",
+            "lat": "Double",
+            "lng": "Double"
+        },
+        "to": {
+            "address": "String",
+            "lat": "Double",
+            "lng": "Double"
+        },
+        "distance": "Double (km)",
+        "scheduledTime": "Timestamp | null",
+        "createdAt": "Timestamp"
+    },
+    "vehicle": {
+        "driverId": "String (UUID)",
+        "type": "String",
+        "licensePlate": "String",
+        "model": "String",
+        "year": "Integer",
+        "loadCapacity": "Double (tons)"
+    }
+}
